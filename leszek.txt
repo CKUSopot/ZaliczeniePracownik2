@@ -1,0 +1,160 @@
+import java.util.*;
+
+class Pracownik{
+    private String nazwisko;
+    private String stanowisko;
+    private Double etat;
+    private Double staz;
+    public static final int LICZBA_GODZIN = 166;
+
+    public String getNazwisko() {
+        return nazwisko;
+    }
+
+    public void setNazwisko(String nazwisko) {
+        if(nazwisko.length()>30) nazwisko = nazwisko.substring(0,30);
+        this.nazwisko = nazwisko;
+    }
+
+    public String getStanowisko() {
+        return stanowisko;
+    }
+
+    public void setStanowisko(String stanowisko) {
+        if(!stanowisko.equalsIgnoreCase("Programista") &&
+           !stanowisko.equalsIgnoreCase("Analityk") &&
+           !stanowisko.equalsIgnoreCase("Architekt")
+        ) stanowisko = "Programista";
+        this.stanowisko = stanowisko;
+    }
+
+    public Double getEtat() {
+        return etat;
+    }
+
+    public void setEtat(Double etat) {
+        if(etat<0.0) etat = 0.0;
+        if(etat>2.0) etat = 2.0;
+        this.etat = etat;
+    }
+
+    public Double getStaz() {
+        return staz;
+    }
+
+    public void setStaz(Double staz) {
+        if (staz<0.0) staz = 0.0;
+        if (staz>50.0) staz = 50.0;
+        this.staz = staz;
+    }
+
+    public Pracownik(String nazwisko, String stanowisko) {
+        this.nazwisko = nazwisko;
+        this.stanowisko = stanowisko;
+        etat = 0.0;
+        staz = 0.0;
+    }
+
+    public Pracownik(String nazwisko, String stanowisko, Double etat, Double staz) {
+        this.setNazwisko(nazwisko);
+        this.setStanowisko(stanowisko);
+        this.setEtat(etat);
+        this.setStaz(staz);
+    }
+
+    public Double  getStawkaGodz(String stanowisko){
+        HashMap<String, Double> stawki = new HashMap<>();
+        stawki.put("Programista", 85.0);
+        stawki.put("Analityk", 100.0);
+        stawki.put("Architekt", 120.0);
+        return stawki.get(stanowisko);
+    }
+    public Double obliczPodstawe(){
+        return getStawkaGodz(stanowisko) * etat * LICZBA_GODZIN;
+    }
+
+    public Double obliczDodatek(){
+        return staz * 0.1 * obliczPodstawe();
+    }
+     public Double obliczWynagrodzenie(){
+        return obliczPodstawe() + obliczDodatek();
+     }
+
+    @Override
+    public String toString() {
+        Double podstawa = obliczPodstawe();
+        Double dodatek = obliczDodatek();
+        Double wynagrodzenie = obliczWynagrodzenie();
+        //nazwisko;stanowisko; etat; staz; podstawa; dodatek; wynagrodzenie
+        return String.format("%s; %s; %.2f; %.2f; %.2f; %.2f; %.2f;",nazwisko,stanowisko, etat, staz, podstawa, dodatek, wynagrodzenie);
+    }
+}
+public class ZaliczeniePracownik1 {
+    public static void main(String[] args) {
+        /*String stanowisko = wczytajStanowisko("Podaj stanowisko (Programista, Analityk, Architekt): ");
+        stanowisko = wczytajStanowiskoLista("Podaj stanowisko (Programista, Analityk, Architekt): ");
+        Double etat = wczytajMaxDouble("Podaj wielkość etatu: ", 2.0);*/
+
+    }
+
+    private static Double wczytajMaxDouble(String zacheta, double maksymalna) {
+        Double liczba;
+        do {
+            liczba = wczytajLiczbeDouble(zacheta);
+            if(liczba>maksymalna)
+                System.out.printf("Wczytana liczba %f nie może być większa od %f\n",liczba, maksymalna );
+        }while(liczba>maksymalna);
+        return liczba;
+    }
+
+    private static Double wczytajLiczbeDouble(String zacheta) {
+        Scanner scanner = new Scanner(System.in);
+        boolean zlaLiczba; //true wskazuje, że wprowadzono niepoprana liczbę
+        Double liczba = 0d;
+        do {
+            System.out.printf("%s", zacheta);
+            try {
+                zlaLiczba = false; //zakładamy, że wprowadzoni poprawną liczbę
+                liczba = scanner.nextDouble(); //wczytujemy liczbę
+            }catch(InputMismatchException e){ //jeżeli format liczby jest niepoprawny pojawi się wyjątek
+                System.out.println("Wprowadzono nieprawidłową liczbę."); //informujemy o niepoprawności liczby
+                scanner.nextLine(); //konieczne wyczyszczenie bufora klawiatury
+                zlaLiczba = true; //ustawiamy flagę, że liczba jest niepoprawna
+            }
+        }while(zlaLiczba==true); //pętlę wykonujemy gdy liczba jest niepoprawna
+        //wyjście z pętli oznacza, że wproadzono poprawną liczbę,
+        return liczba; //więc można ją zwrócić
+    }
+
+    private static String wczytajStanowiskoLista(String zacheta) {
+        Set<String> dopuszczalne = Set.of("programista", "analityk", "architekt", "hydraulik");
+        String stanowisko;
+        Scanner scanner = new Scanner(System.in);
+        do{
+            System.out.printf("%s", zacheta);
+            stanowisko = scanner.nextLine().toLowerCase(Locale.ROOT);
+            if(!dopuszczalne.contains(stanowisko))
+                System.out.printf("Stanowisko musi przyjmować jedną z wartości: %s\n", dopuszczalne.toString());
+        }while(!dopuszczalne.contains(stanowisko));
+        return stanowisko;
+    }
+
+    private static String wczytajStanowisko(String zacheta) {
+        String stanowisko ="";
+        boolean poprawneStanowisko = true;
+        Scanner scanner = new Scanner(System.in);
+        do{
+            poprawneStanowisko = true;
+            System.out.printf("%s", zacheta);
+            stanowisko = scanner.nextLine();
+            if(!stanowisko.equalsIgnoreCase("Programista") &&
+                    !stanowisko.equalsIgnoreCase("Analityk") &&
+                    !stanowisko.equalsIgnoreCase("Architekt")
+            ) {
+                poprawneStanowisko = false;
+                System.out.printf("Stanowisko musi przyjmować jedną z wartości: Programista, Analityk, Architekt\n");
+            }
+        }while(poprawneStanowisko==false);
+        return stanowisko;
+    }
+}
